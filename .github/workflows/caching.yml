@@ -1,0 +1,31 @@
+name: CI with Caching
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  cache-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Cache dependencies
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: ~/dummy-cache-dir
+          key: cache-628ebd1
+
+      - name: prime-cache-628ebd1
+        run: |
+          echo "Cache hit: ${{ steps.cache-step.outputs.cache-hit }}"
+          if [ "${{ steps.cache-step.outputs.cache-hit }}" == "true" ]; then
+            echo "Cache was found and restored."
+          else
+            echo "Cache miss. Creating dummy directory for priming."
+            mkdir -p ~/dummy-cache-dir
+            echo "cached data" > ~/dummy-cache-dir/data.txt
+          fi
